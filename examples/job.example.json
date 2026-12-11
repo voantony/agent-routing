@@ -1,0 +1,18 @@
+{
+  "id": "20260101-0900-example-build",
+  "schema": 1,
+  "requested_by": "coordinator-bot",
+  "project": "example-project",
+  "repo": "https://git.example.invalid/<org>/<project>.git",
+  "branch": "agent/20260101-0900-example-build",
+  "type": "code",
+  "instructions": "Fix the failing test in tests/test_parser.py. Run the full test suite before you finish.",
+  "constraints": [
+    "No pushes to the default branch, no merges, no deploys.",
+    "No secrets in logs or results."
+  ],
+  "data_class": "public",
+  "max_runtime_min": 60,
+  "cpu_cap_pct": 85,
+  "created_at": "2026-01-01T09:00:00-05:00"
+}
