@@ -1,0 +1,26 @@
+# Formula: end-of-session handoff
+# If every session ran this, seance would rarely be needed.
+
+[formula]
+name = "handoff"
+version = 1
+description = "Leave the record your successor would otherwise have to dig for."
+
+[vars]
+agent = { required = true }
+reason = { required = true, example = "context full | job done | lane switch | blocked" }
+
+[[steps]]
+id = "write-handoff"
+do = "Fill in the handoff template completely — Done with evidence, In-flight with real state, Blocked with the unblocker, ONE exact next step, Do-not-redo, Traps hit. Save it where handoffs live, and mirror it on the control plane when the successor is an agent on another machine."
+done_when = "Handoff record exists"
+
+[[steps]]
+id = "update-hook"
+do = "Update the agent's hook file: what remains slung, what cleared, and a pointer to the handoff record."
+done_when = "Hook file current"
+
+[[steps]]
+id = "verify-pointers"
+do = "Check that every pointer in the handoff (branch, PR, result file, job id) actually exists. A handoff pointing at nothing is worse than none."
+done_when = "Pointers verified"

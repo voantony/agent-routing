@@ -10,6 +10,8 @@ This repo is the documentation and the reference scripts. You can read it, or po
 - Job format: [`docs/JOB-SCHEMA.md`](docs/JOB-SCHEMA.md)
 - Secrets: [`docs/ENCRYPTION.md`](docs/ENCRYPTION.md)
 - Compute and storage resources: [`docs/RESOURCES.md`](docs/RESOURCES.md)
+
+- What we stole from Gas Town: [`docs/GAS-TOWN.md`](docs/GAS-TOWN.md) — persistent agent identity in [`registry/`](registry), predecessor checks in [`seance/`](seance), repeatable workflows in [`formulas/`](formulas)
 - Prove it works: `pwsh -NoProfile -File scripts/selftest.ps1` (prints `SELFTEST PASS` or `SELFTEST FAIL`)
 
 ## Architecture
@@ -132,6 +134,12 @@ config.example.json    every machine-specific value (copy to config.json)
 docs/                  JOB-SCHEMA, ENCRYPTION, RESOURCES
 examples/              example job files
 scripts/               poller, watcher, task registration, stub agent, selftest
+
+registry/              pinned role and agent records, one hook file per agent
+
+seance/                predecessor checks and the handoff template
+
+formulas/              repeatable workflows (QA, build, eval, decision pile, handoff) as TOML step-lists
 ```
 
 ## What is specific to our setup
