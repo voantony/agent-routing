@@ -1,0 +1,8 @@
+config.json
+*.tmp
+*.bak*
+state/
+logs/
+work/
+*identity*.txt
+*.key
