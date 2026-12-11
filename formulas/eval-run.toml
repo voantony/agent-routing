@@ -1,0 +1,36 @@
+# Formula: a measured eval run
+
+[formula]
+name = "eval-run"
+version = 1
+description = "No run without a hypothesis, a frozen eval set, and a posted precision/coverage pair."
+
+[vars]
+hypothesis = { required = true, note = "Named and falsifiable. A cook without this variable does not start." }
+eval_set = { required = true, note = "Frozen before the run. Moving the eval mid-run invalidates the result." }
+lane = { required = true, example = "gpu-notebook | windows-laptop | mac | cloud-cpu" }
+
+[[steps]]
+id = "baseline-first"
+do = "Run or read the EXISTING measurement for this step before building anything new. If a baseline already exists on the current base, cite it instead of re-running."
+done_when = "Baseline figure cited or measured"
+
+[[steps]]
+id = "stage-inputs"
+do = "Stage all labels and inputs before the run starts. No mid-run labelling."
+done_when = "Inputs staged and listed"
+
+[[steps]]
+id = "run"
+do = "Run on the named lane. On a GPU lane, no CPU-only work on a GPU session. Record wall time and unit cost."
+done_when = "Run complete; cost recorded"
+
+[[steps]]
+id = "score"
+do = "Score against the frozen eval set only. Report the precision/coverage PAIR — never a single number, and never accuracy without coverage (abstentions count)."
+done_when = "Precision and coverage posted"
+
+[[steps]]
+id = "verdict"
+do = "State, against the hypothesis: supported, refuted, or inconclusive — and the one next measurement or promotion the result justifies. No new parallel mechanism without this evidence."
+done_when = "Verdict and next step filed"

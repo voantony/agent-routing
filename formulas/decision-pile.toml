@@ -1,0 +1,36 @@
+# Formula: the daily decision pile (the overseer's inbox)
+# The human's scarce resource is attention, not compute.
+
+[formula]
+name = "decision-pile"
+version = 1
+description = "One batched pile per project per day. Everything routine waits for the pile; only blockers on running jobs and security alerts interrupt."
+
+[vars]
+project = { required = true }
+deliver_to = { required = true, note = "The project's own channel — never a general channel for project business." }
+
+[[steps]]
+id = "sweep-git-host"
+do = "Sweep the project's repo: merge-ready PRs (verified on the CURRENT head, checks and QA green), reviews the human owes, direction questions."
+done_when = "Candidates listed with current head SHAs"
+
+[[steps]]
+id = "sweep-control-plane"
+do = "Sweep the shared folders for needs-human flags for this project, and jobs blocked on the human's go-ahead."
+done_when = "Flags listed verbatim, not paraphrased into agent verdicts"
+
+[[steps]]
+id = "sweep-standing"
+do = "Carry forward the project's standing open decisions; mark each still-waiting item as such. Never drop an unresolved item silently, never re-pitch a closed one."
+done_when = "Standing items reconciled"
+
+[[steps]]
+id = "seance-check"
+do = "For any item claimed lost, not handed off, or pending, run seance first. A false pending claim is worse than no pile."
+done_when = "Pendings verified against the record"
+
+[[steps]]
+id = "deliver"
+do = "Deliver ONE pile, each item as: the artifact first (PR link, doc, screenshot), then the single direction question. One question per item, no bundled approvals."
+done_when = "Pile delivered; decided items are actioned the same day, the rest carry to tomorrow's pile"

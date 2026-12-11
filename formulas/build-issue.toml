@@ -1,0 +1,52 @@
+# Formula: build an issue into a PR
+
+[formula]
+name = "build-issue"
+version = 1
+description = "Claim-first build: one issue, one branch, one draft PR, QA handed off — never self-merged."
+
+[vars]
+repo = { required = true }
+issue = { required = true }
+run_on = { required = true }
+clone = { required = true, note = "Must be an existing trusted clone for this project, or the worker's own worktree of one." }
+
+[[steps]]
+id = "read-claims"
+do = "Read the issue and any linked PRs. An active claim (activity within 48h) by another agent means STOP and record it."
+done_when = "Claims listed, or none"
+
+[[steps]]
+id = "claim"
+do = "Post 'Claiming #<issue> — <agent name>' on the issue (same coordinator exception as qa-pr for coordinator-originated jobs)."
+done_when = "Claim recorded"
+
+[[steps]]
+id = "scope-check"
+do = "Check the project's scope locks before writing code: frozen or deferred issues are not built, however small they look. A build for a frozen issue STOPs here."
+done_when = "Issue confirmed in scope"
+
+[[steps]]
+id = "branch"
+do = "Branch from the current base in the assigned clone/worktree only."
+done_when = "Branch name and base SHA recorded"
+
+[[steps]]
+id = "implement"
+do = "Implement the issue as specified. A spec the human forwarded has its guards as decisions, not options to re-open."
+done_when = "Change complete locally"
+
+[[steps]]
+id = "targeted-tests"
+do = "Run targeted tests for the change plus the repo linter. (The full suite is QA's formula, not the builder's.)"
+done_when = "Counts and lint exit recorded"
+
+[[steps]]
+id = "draft-pr"
+do = "Push the branch and open a DRAFT PR naming the issue, base SHA, head SHA and targeted-test counts. Respect the project's open-PR caps."
+done_when = "PR URL recorded"
+
+[[steps]]
+id = "handoff"
+do = "Sling QA: file the qa-pr formula as a job with repo, pr and head_sha filled in. Clear the hook, leave a handoff record."
+done_when = "QA job filed with the exact head_sha"

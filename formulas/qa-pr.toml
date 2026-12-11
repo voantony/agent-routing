@@ -1,0 +1,53 @@
+# Formula: QA a pull request
+# The most-run workflow in the town. One full run per PR per head.
+
+[formula]
+name = "qa-pr"
+version = 1
+description = "Claim-first, exact-head, full-suite QA with posted counts."
+
+[vars]
+repo = { required = true }
+pr = { required = true }
+head_sha = { required = true, note = "QA is valid only for this exact head. If the head moves, the QA is superseded." }
+run_on = { required = true }
+
+[[steps]]
+id = "read-claims"
+do = "Read all PR comments. If a QA claim on the CURRENT head by a different agent exists and is less than 48h old, STOP — hands off, record the claim, end the job."
+done_when = "Existing claims listed, or none found"
+
+[[steps]]
+id = "claim"
+do = "Post the claim comment: 'QAing head <head_sha> — <agent name>'. Exception: on a coordinator-originated job where the coordinator owns the claim/result posts, post only if the job file carries no claim reference."
+done_when = "Claim comment URL recorded"
+
+[[steps]]
+id = "checkout-exact-head"
+do = "Check out the exact head_sha in the lane's existing trusted clone, or your own worktree of one. Never share a checkout with a parallel worker."
+done_when = "HEAD == head_sha"
+
+[[steps]]
+id = "verify-base"
+do = "Record the base branch SHA and whether the PR merges cleanly against the current base."
+done_when = "Base SHA and merge check recorded"
+
+[[steps]]
+id = "lint"
+do = "Run the repo's linter on the changed surface."
+done_when = "Exit code recorded"
+
+[[steps]]
+id = "full-suite"
+do = "Run the FULL test suite on the exact head. No subset, no filter shortcut for the verdict run."
+done_when = "Exact counts recorded: passed / skipped / expected-failures / failed"
+
+[[steps]]
+id = "verdict"
+do = "Post the QA result comment on the PR: head SHA, base SHA, lint result, exact counts, verdict PASS or FAIL with the failing tests named. Apply the repo's qa-passed label only on PASS."
+done_when = "Result comment URL recorded"
+
+[[steps]]
+id = "handoff"
+do = "File the result where results live, pointing at the PR and the result comment: deliverables live on the git host, the control plane carries the pointer. Clear the hook."
+done_when = "Result filed, naming the verdict and the next step"
