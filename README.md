@@ -2,7 +2,7 @@
 
 How one person routes work between several AI agents and several computers, with sanitized, working scripts.
 
-A fleet of role bots on a cloud box hands heavy coding work to two peer agents, **Muse** (on a Mac) and **Gemini** (through the Antigravity CLI, `agy`, on a Windows laptop). Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, merge, deploy and send.
+A fleet of Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others) on Grok Bot's cloud box hands heavy coding work to two peer agents, **Muse** (on a Mac) and **Gemini** (through the Antigravity CLI, `agy`, on a Windows laptop). Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, merge, deploy and send.
 
 This repo is the documentation and the reference scripts. You can read it, or point your own coding agent at [`AGENTS.md`](AGENTS.md) and have it set up the same system.
 
@@ -18,8 +18,8 @@ This repo is the documentation and the reference scripts. You can read it, or po
 flowchart TB
   human([Human: approves pushes, merges, deploys, sends, spend])
 
-  subgraph coord["Coordinators (cloud box)"]
-    bots["Role bots<br/>(engineer, research, ops, ...)"]
+  subgraph coord["Coordinators: Grok Bot role bots (Grok Bot's cloud box)"]
+    bots["Grok Bot role bots<br/>(Software Engineer, OCV Engineer,<br/>Chief of Staff, ...)"]
   end
 
   subgraph hub["Queue host (Windows laptop)"]
@@ -41,7 +41,7 @@ flowchart TB
     cloud["Cloud VM and credits<br/>(used)"]
     ci["Self-hosted CI runners<br/>(used)"]
     drive["Shared storage<br/>(used, not for routing)"]
-    cf["Static hosting and email routing<br/>(optional example)"]
+    cf["Cloud job inbox<br/>(Cloudflare Worker + Durable Object)<br/>plus static hosting and email routing"]
   end
 
   git[("Git host: source of truth for code<br/>GitHub, GitLab, Codeberg, Forgejo or Gitea")]
@@ -58,16 +58,19 @@ flowchart TB
   git --> ci
   gpu <--> drive
   cloud --> ci
-  bots -. "static sites" .-> cf
+  bots -. "cloud job inbox: POST job (bots that cannot reach the queue host)" .-> cf
+  cf -- "outbound-only poller writes jobs into the lane folders" --> gj
 ```
 
-Machines are joined by a private network (Tailscale) and SSH. Generic role words are used on purpose: the Mac, the Windows laptop and the cloud box can be any machines.
+Any coordinator works the same way as the Grok Bot role bots: it writes job files into the queues and reads results.
+
+Machines are joined by a private network (Tailscale) and SSH. Machine names are generic on purpose: the Mac, the Windows laptop and Grok Bot's cloud box can be any machines, and any coordinator can stand in for the Grok Bot role bots.
 
 ## Who does what
 
 | | Role | Where it runs | How work reaches it |
 |---|---|---|---|
-| Role bots | Coordinators. Split work, write jobs, check results | A cloud box | They write job files and read results |
+| Grok Bot role bots | Coordinators (Software Engineer, OCV Engineer, Chief of Staff and others). Split work, write jobs, check results. Any coordinator works the same way | Grok Bot's cloud box | They write job files and read results. Bots that cannot reach the queue host submit through the cloud job inbox |
 | **Muse** | Code, test and QA jobs | The Mac | The Muse app takes jobs from a `muse-jobs` folder. Non-code jobs go through a `task-exchange` folder |
 | **Gemini** | Build and consult jobs, read-only reviews | The Windows laptop, headless `agy` | `watcher.ps1` and `poller.ps1` pick jobs out of a `gemini-jobs` inbox |
 | Human | Approves anything irreversible | Anywhere | Approval cards |
@@ -107,7 +110,7 @@ Workers must run in the signed-in desktop session (session 1). An agent CLI's si
 
 ## Compute and storage
 
-The agents sit on top of resources: GPU notebooks, a cloud VM with a credit allowance, self-hosted CI runners, shared storage, and optionally static hosting. A job names one with `run_on`, and `config.json` says how that lane is dispatched and which data classes it accepts. See [`docs/RESOURCES.md`](docs/RESOURCES.md); each resource is labelled "used in our setup" or "optional, example".
+The agents sit on top of resources: GPU notebooks, a cloud VM with a credit allowance, self-hosted CI runners, shared storage, and a cloud job inbox on Cloudflare, which also hosts static sites and routes email. A job names one with `run_on`, and `config.json` says how that lane is dispatched and which data classes it accepts. See [`docs/RESOURCES.md`](docs/RESOURCES.md); each resource is labelled "used in our setup" or "optional, example".
 
 ## Verification and approvals
 

@@ -193,7 +193,7 @@ Two ways to plug in a CLI:
 
 - **`agy`**, the Antigravity CLI, is the Gemini worker on the Windows laptop. Our `agent_args` runs it headless with a prompt pointing at `PROMPT.md`, extra allowed folders, a print timeout in minutes, and a model name. It is also run with its permission prompts turned off, because nobody is there to answer them. That is only acceptable because the job rules forbid pushes to the default branch, merges and deploys, and the worker runs on a machine you control. Understand it before you copy it.
 - **The Muse app** on the Mac is a separate worker. It claims jobs from its own `muse-jobs` folder by renaming `inbox/` to `claimed/` and files results in `done/`. It is not part of the scripts here. To add a worker like it, give it the same claim-by-rename rule and the schema in `docs/JOB-SCHEMA.md`.
-- The Windows laptop as queue host, the Mac, the role bots on a cloud box, and Google's notebook, cloud and Drive services are our choices. Replace them freely.
+- The Windows laptop as queue host, the Mac, the Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others) on Grok Bot's cloud box, the cloud job inbox on Cloudflare, and Google's notebook, cloud and Drive services are our choices. Replace them freely. Any coordinator works the same way as the Grok Bot role bots.
 - Our production scripts also contain things left out here: a second lane for jobs the Mac takes, cloud overflow, and a watchdog. See `docs/RESOURCES.md` for the resource side.
 
 ## Finishing

@@ -5,7 +5,7 @@ Agents are only half of the routing. Jobs also land on **resources**: places tha
 Each resource below is labelled by what the sources on our own machines actually show:
 
 - **used in our setup**: wired into our job routing, confirmed from our scripts, schema or workflows.
-- **optional, example**: not confirmed as part of our routing. Shown as an idea only.
+- **optional, example**: not confirmed as part of our routing. Shown as an idea only. (No resource currently carries this label.)
 
 ## How a job targets a resource
 
@@ -69,9 +69,20 @@ Drive holds what does not belong in a git repo: datasets, footage, model weights
 
 We **do not** route jobs through Drive. We tried it and retired it: job, result and acknowledgement files now move only through the local queue folders on the hub machine. Use shared storage for bulk data and artifacts, and the queue folders for routing.
 
-## Cloudflare (static hosting, email routing) — optional, example
+## Cloud job inbox (Cloudflare Worker + Durable Object) — used in our setup, optional entry point
 
-Our own site and a security mailbox forward run on Cloudflare, but nothing in our job routing depends on it, so it is shown only as an example. It fits where an agent publishes a static site or a status page, or where a bot-owned address should forward to a human. A deploy or a DNS change is a human-approved step, like any other deploy.
+Local queue folders on the hub machine stay the primary route. The cloud job inbox is an extra entry point for bots that cannot reach the hub machine on the private network, and a fallback when SSH to the hub fails. It is a small Cloudflare Worker backed by a Durable Object that holds the queue.
+
+- **Submit.** A bot sends `POST /job` with a per-bot bearer token and a JSON body naming the `lane`, an `id`, and the `content`. The Worker keeps only SHA-256 hashes of the tokens, each mapped to a bot name and a role (`submit`, `pull` or `standby`). A submit token cannot pull, and a pull token cannot submit.
+- **Duplicate-safe ids.** The pair of lane and id is unique. Re-sending the same lane and id returns `"duplicate": true` and never creates a second job.
+- **Encrypted jobs.** An age-encrypted job is sent as base64 with an `.age` extension. The inbox stores and forwards the ciphertext as-is and never opens it.
+- **Delivery is outbound only.** Nothing connects into the hub machine. An outbound-only poller on the hub pulls pending jobs on a short interval and writes each one atomically into the matching local lane folder (`<id>.<ext>.tmp` first, then rename), then acknowledges it. The existing watcher and poller take it from there, exactly as if the job had been dropped locally. Results come back the usual way, through the result folders, not through the inbox.
+- **Leases.** A pulled job is leased to its puller for a short time, so two deliverers do not write the same job. An unacknowledged lease expires and the job can be pulled again.
+- **Waiting and standby.** If the hub machine is down, jobs wait in the inbox for up to 14 days. If the hub poller has been silent for a few minutes, a standby deliverer on another machine takes over delivery and stands down when the hub is back.
+- **Status.** The submitter can check whether its job is still `pending` or has been `acked` (written to the folder).
+- A job arriving through the inbox is never the human's approval for anything, just like a file landing in a local queue.
+
+The same Cloudflare account also hosts our static site and routes a security mailbox, but those uses are separate from job routing.
 
 ## Adding your own resource
 
