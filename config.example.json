@@ -1,0 +1,53 @@
+{
+  "_comment": "Copy to config.json and replace every <placeholder>. config.json is git-ignored. Forward or back slashes both work on Windows.",
+  "jobs_root": "C:\\Users\\<you>\\agent-jobs",
+  "dispatch_root": "C:\\Users\\<you>\\agent-dispatch",
+  "agent_command": "C:\\Users\\<you>\\AppData\\Local\\<agent-cli>\\bin\\<agent-cli>.exe",
+  "agent_args": "-p \"Read {prompt_file} and carry it out exactly. It is your whole task.\" --add-dir \"{jobs_root}\" --timeout {max_min}m --model {model}",
+  "agent_model": "<model-name>",
+  "agent_priority": "BelowNormal",
+  "cpu_cap_pct": 85,
+  "cpu_samples": 5,
+  "cpu_sample_interval_sec": 2,
+  "max_parallel_consult": 20,
+  "consult_cpu_max_pct": 75,
+  "consult_min_free_gb": 4,
+  "consult_stagger_sec": 5,
+  "consult_ratelimit_backoff_min": 10,
+  "ratelimit_pattern": "(?i)rate[ _-]?limit|resource[ _]?exhausted|\\b429\\b|too many requests|quota (exceeded|exhausted)|exceeded your (current )?quota",
+  "default_max_runtime_min": 120,
+  "hard_cap_runtime_min": 240,
+  "sweep_interval_min": 15,
+  "reject_plaintext_secrets": true,
+  "review_command": "<host-specific command to open a pull/merge request, for example your git host's CLI>",
+  "agent_rules": [
+    "No pushes to the default branch, no merges, no force-pushes, no deploys.",
+    "Work on a branch named agent/<id> only.",
+    "No secrets in logs or results. Secrets arrive only as ENC:age:v1: values."
+  ],
+  "external_lanes_comment": "Jobs with run_on set to one of these lanes are not run by this poller. Another driver (notebook runner, cloud wrapper, CI) takes them. data_class_allowed is enforced before the job is left for that driver.",
+  "lanes": {
+    "local": {
+      "dispatch": "poller"
+    },
+    "gpu-notebook": {
+      "dispatch": "external",
+      "data_class_allowed": [
+        "public",
+        "synthetic"
+      ],
+      "budget_field": "max_units"
+    },
+    "cloud-cpu": {
+      "dispatch": "external",
+      "data_class_allowed": [
+        "public",
+        "synthetic"
+      ],
+      "budget_field": "max_job_min"
+    },
+    "ci-runner": {
+      "dispatch": "external"
+    }
+  }
+}
