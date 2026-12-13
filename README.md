@@ -53,6 +53,10 @@ inbox/<id>.json.tmp --> inbox/<id>.json --> claimed/<id>.json --> work/<id>/ -->
 - **Defaults and guards.** A job with no `max_runtime_min` gets 120 minutes. A lane holds at most 8 live claims at once.
 - **Stale claims are reconciled first.** Every sweep starts by reconciling `claimed/`: if the work actually finished, file the real result; otherwise return the job to `inbox/` with a log line. Only claims with a live worker count as running.
 
+### Bridge watcher routing (v12.2)
+
+The drop folders in front of the queues are routed by a watcher. Code, test, QA, build, debug and eval jobs, and any Job Schema v1 JSON, dropped in `to-muse` go straight to the Muse Fast Lane inbox; everything else goes to `task-exchange`. A Fast Lane job the worker holds on purpose carries a `HOLD` line in its log. A job the watcher copied that nobody has claimed after 5 minutes (and is not on HOLD) produces one `to-grok/<id>.unclaimed.md` notice. Details: [`docs/DESK-BRIDGE-ROUTING.md`](docs/DESK-BRIDGE-ROUTING.md).
+
 ### Claim by rename
 
 A rename within one volume is atomic: if two workers (say the laptop poller and a Mac fallback) race for one job, exactly one rename succeeds and the other gets an error and skips the job. There is no lock service and no copy-then-delete. The script logs the loser as `LOST-RACE`. The claim is also the record: the file in `claimed/` shows who is working on what.
@@ -93,7 +97,7 @@ Secrets never ride in a job as plaintext. They travel as `ENC:age:v1:` values en
 ```
 AGENTS.md              step-by-step install guide for a coding agent
 config.example.json    every machine-specific value (copy to config.json)
-docs/                  JOB-SCHEMA, ENCRYPTION, RESOURCES
+docs/                  JOB-SCHEMA, ENCRYPTION, RESOURCES, DESK-BRIDGE-ROUTING
 examples/              example job files
 scripts/               poller, watcher, task registration, stub agent, selftest
 
