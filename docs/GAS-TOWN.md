@@ -56,6 +56,33 @@ pile, and the end-of-session handoff. A formula plus its filled-in
 variables cooks into a job file in the queues that already exist
 (see [`formulas/COOK.md`](../formulas/COOK.md)). No new queue.
 
+## Rules the mesh runs on now
+
+Four operating rules settled after the steals above, recorded here
+because they changed how the planes fit together:
+
+- **One queue.** Each project's git-host repo is the single queue
+  and source of truth for all agents — claims, verdicts, fix pushes
+  and re-review requests live on its issues and pull requests. The
+  file exchange between machines (the desk-bridge) is the control
+  plane only: dispatch, acknowledgements, status, and pointers to
+  results. Deliverables that are documents or code live in the repo,
+  and the control-plane result file points at them instead of
+  carrying them.
+- **Local desktop-agent pattern.** A desktop agent that works a
+  project locally gets a project folder holding a standing-
+  instructions file plus one task file per assignment, opened as
+  the agent's local project. The folder carries the mesh rules with
+  it, so the agent works the same queue the same way as everyone
+  else.
+- **Backup routing.** When the orchestrator is backed up, suitable
+  work is delegated to a peer agent instead of queueing behind it
+  (adopted 12 Dec 2026). The queue stays the record either way; only
+  the worker changes.
+- **Storage default.** Everything stored on the Windows workstation
+  goes on its data drive by default — projects, clones, artifacts
+  and data alike, no exceptions carved out for the system drive.
+
 ## What we did not take
 
 - **No single orchestrator binary, no terminal-multiplexer UI, no
@@ -71,6 +98,8 @@ variables cooks into a job file in the queues that already exist
   operator stays hands-on. Here, routine decisions wait for one
   batched daily pile per project; only a blocker on a running job
   or a security alert interrupts. And the safeguard Gas Town calls
-  out stays absolute: the human approves every push, merge,
-  deploy, send and delete. Work hanging on a hook gets run —
+  out stays: the human approves every push, deploy, send and
+  delete, and gates merges by class — contrib/docs-class merges may
+  land on verified-green suites, core source and consensus changes
+  wait for the human's tap. Work hanging on a hook gets run —
   inside those approvals, not around them.
