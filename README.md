@@ -16,6 +16,11 @@ This repo is the documentation and the reference scripts. You can read it, or po
 
 ## Architecture
 
+![Diagram: lines between the three peers are job handoffs, and GitHub sits in the center as the source of truth for code. All three peers connect to the Task queues box, which sends GPU jobs to Google Colab and compute jobs to the cloud VM. Colab and Drive are linked by handoff files; Drive is not used for routing. The cloud VM links to the self-hosted CI runners for CI overflow, and GitHub links to them for CI jobs. The Cloudflare job inbox links to the Task queues.](docs/images/desk-mesh.svg)
+
+<!--
+Text version of the diagram above (Mermaid source), kept for future editors:
+
 ```mermaid
 flowchart TB
   human([Human operator: approves pushes, deploys, sends, spend; gates merges by class])
@@ -68,6 +73,7 @@ flowchart TB
   cf -->|"jobs for peers that cannot<br/>reach the queue host"| gj
   gpu <--> drive
 ```
+-->
 
 The peers are drawn as equals because they are. The lines between them are job handoffs, and handoffs run in any direction — the human can ask one peer to task another, and peers task each other the same way. The git host sits in the center, the source of truth for code — a shared center, not a boss. Below the peers, the task queues and the compute lanes are shared resources every peer uses alike.
 
