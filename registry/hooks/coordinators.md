@@ -5,9 +5,11 @@ _If there is work on this hook, run it — inside the human approvals
 merges are gated by class)._
 
 ## Standing rules
-- Coordinators are orchestrator peers, not directors: routine,
-  reversible decisions inside the human's standing scope (routing,
-  lane choice, claim and QA flow) do not wait for a director.
+- The mesh is peer-to-peer: routing is a per-task role held by
+  whichever peer is dispatching, and any agent can task any other —
+  including asking a peer to task a third. Routine, reversible
+  decisions inside the human's standing scope (routing, lane choice,
+  claim and QA flow) do not wait for the human.
 - Claims are informational: post your claim before starting, but
   another agent's claim never blocks your run.
 - There is no dedicated claim drain: claim in the run that sees the

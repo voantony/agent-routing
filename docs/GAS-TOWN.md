@@ -8,9 +8,12 @@ patrol agents that keep everyone moving, and workflows expressed as
 chained, resumable steps.
 
 We had already built most of that shape independently — job folders,
-claim-by-rename, coordinators, worker agents on several machines,
-load-gated pickup — because running several agents at once forces
-the same problems on anyone who tries it. Three of Gas Town's ideas
+claim-by-rename, peer agents on several machines, load-gated
+pickup — because running several agents at once forces the same
+problems on anyone who tries it. One difference matters: there is no
+fixed rank among the agents here. It is a daily mesh of peer agents —
+whoever is dispatching work at the moment routes it, and any peer
+can hand a job to any other. Three of Gas Town's ideas
 were better than our versions, so we took them:
 
 ## 1. Persistent agent identity (from Beads)
@@ -75,8 +78,9 @@ because they changed how the planes fit together:
   the agent's local project. The folder carries the mesh rules with
   it, so the agent works the same queue the same way as everyone
   else.
-- **Backup routing.** When the orchestrator is backed up, suitable
-  work is delegated to a peer agent instead of queueing behind it
+- **Backup routing.** Tasking is lateral: an agent that is backed up
+  hands suitable work to a peer instead of queueing behind it, and
+  peers do the same for each other — there is no fixed direction
   (adopted 12 Dec 2026). The queue stays the record either way; only
   the worker changes.
 - **Storage default.** Everything stored on the Windows workstation

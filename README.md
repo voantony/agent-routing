@@ -2,7 +2,7 @@
 
 How one person routes work between several AI agents and several computers, with sanitized, working scripts.
 
-A fleet of Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others) on Grok Bot's cloud box hands heavy coding work to two peer agents, **Muse** (on a Mac) and **Gemini** (through the Antigravity CLI, `agy`, on a Windows laptop). Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, deploy and send, and gates merges by class (see "Verification and approvals").
+A daily mesh of peer agents: Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others) on Grok Bot's cloud box, **Muse** (on a Mac) and **Gemini** (through the Antigravity CLI, `agy`, on a Windows laptop). The three are equals — the lines between them are job handoffs, and a handoff can run in any direction: any peer can task any other, including asking one peer to task a third. Routing is a per-task role, not a rank; whichever peer is dispatching at the moment routes the work. Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, deploy and send, and gates merges by class (see "Verification and approvals").
 
 This repo is the documentation and the reference scripts. You can read it, or point your own coding agent at [`AGENTS.md`](AGENTS.md) and have it set up the same system.
 
@@ -18,24 +18,23 @@ This repo is the documentation and the reference scripts. You can read it, or po
 
 ```mermaid
 flowchart TB
-  human([Human: approves pushes, deploys, sends, spend; gates merges by class])
+  human([Human operator: approves pushes, deploys, sends, spend; gates merges by class])
 
-  subgraph coord["Coordinators: Grok Bot role bots (Grok Bot's cloud box)"]
+  subgraph peers["A daily mesh of peer agents"]
     bots["Grok Bot role bots<br/>(Software Engineer, OCV Engineer,<br/>Chief of Staff, ...)"]
+    muse["Muse<br/>(Mac)"]
+    gemini["Gemini via agent CLI<br/>(Windows laptop, signed-in session)"]
   end
 
-  subgraph hub["Queue host (Windows laptop)"]
+  git[("Git host: the source of truth for code,<br/>in the center — GitHub, GitLab,<br/>Codeberg, Forgejo or Gitea")]
+
+  subgraph hub["Task queues (queue host: Windows laptop)"]
     direction TB
     gj["agent-jobs/<br/>inbox, claimed, done, failed"]
     watcher["watcher.ps1<br/>file events, claims in about 1 s"]
     poller["poller.ps1<br/>backup sweep every 15 min"]
     gj --- watcher --> poller
     poller --> gj
-  end
-
-  subgraph workers["Worker agents"]
-    gemini["Gemini via agent CLI<br/>(Windows laptop, signed-in session)"]
-    muse["Muse app<br/>(Mac, claims by rename)"]
   end
 
   subgraph res["Compute and storage"]
@@ -46,33 +45,39 @@ flowchart TB
     cf["Cloud job inbox<br/>(Cloudflare Worker + Durable Object)<br/>plus static hosting and email routing"]
   end
 
-  git[("Git host: source of truth for code<br/>GitHub, GitLab, Codeberg, Forgejo or Gitea")]
+  bots <-->|"job handoffs"| muse
+  bots <-->|"job handoffs"| gemini
+  muse <-->|"job handoffs"| gemini
 
-  human -. approval cards .-> bots
-  bots -- "job.json over SSH / Tailscale" --> gj
-  poller --> gemini
-  muse -- "rename inbox to claimed, result to done" --> gj
-  bots -- "non-code tasks: task-exchange folder" --> muse
-  gemini -- "branch + result" --> git
-  muse -- "branch + result" --> git
-  poller -. "run_on: gpu-notebook, cloud-cpu" .-> gpu
-  poller -. "run_on: cloud-cpu" .-> cloud
-  git --> ci
+  bots --> git
+  muse --> git
+  gemini --> git
+
+  bots --> gj
+  muse --> gj
+  gemini --> gj
+
+  human -. "approval cards" .-> bots
+  human -. "approval cards" .-> muse
+  human -. "approval cards" .-> gemini
+
+  gj -. "GPU jobs" .-> gpu
+  gj -. "compute jobs" .-> cloud
+  cloud <-->|"CI overflow"| ci
+  git -->|"CI jobs"| ci
+  cf -->|"jobs for peers that cannot<br/>reach the queue host"| gj
   gpu <--> drive
-  cloud --> ci
-  bots -. "cloud job inbox: POST job (bots that cannot reach the queue host)" .-> cf
-  cf -- "outbound-only poller writes jobs into the lane folders" --> gj
 ```
 
-Any coordinator works the same way as the Grok Bot role bots: it writes job files into the queues and reads results.
+The peers are drawn as equals because they are. The lines between them are job handoffs, and handoffs run in any direction — the human can ask one peer to task another, and peers task each other the same way. The git host sits in the center, the source of truth for code — a shared center, not a boss. Below the peers, the task queues and the compute lanes are shared resources every peer uses alike.
 
-Machines are joined by a private network (Tailscale) and SSH. Machine names are generic on purpose: the Mac, the Windows laptop and Grok Bot's cloud box can be any machines, and any coordinator can stand in for the Grok Bot role bots.
+Machines are joined by a private network (Tailscale) and SSH. Machine names are generic on purpose: the Mac, the Windows laptop and Grok Bot's cloud box can be any machines, and any peer agent can stand in for another.
 
 ## Who does what
 
 | | Role | Where it runs | How work reaches it |
 |---|---|---|---|
-| Grok Bot role bots | Coordinators (Software Engineer, OCV Engineer, Chief of Staff and others). Split work, write jobs, check results. Any coordinator works the same way | Grok Bot's cloud box | They write job files and read results. Bots that cannot reach the queue host submit through the cloud job inbox |
+| Grok Bot role bots | Peer agents (Software Engineer, OCV Engineer, Chief of Staff and others). Split work, write jobs, check results — as can any peer; dispatching is a per-task role, not a rank | Grok Bot's cloud box | They write job files and read results. Bots that cannot reach the queue host submit through the cloud job inbox |
 | **Muse** | Code, test and QA jobs | The Mac | The Muse app takes jobs from a `muse-jobs` folder. Non-code jobs go through a `task-exchange` folder |
 | **Gemini** | Build and consult jobs, read-only reviews | The Windows laptop, headless `agy` | `watcher.ps1` and `poller.ps1` pick jobs out of a `gemini-jobs` inbox |
 | Human | Approves anything irreversible | Anywhere | Approval cards |
@@ -126,7 +131,7 @@ The agents sit on top of resources: GPU notebooks, a cloud VM with a credit allo
 
 - Each agent tests its own work before it reports done.
 - Code going to outside projects gets a second agent's review. That review is optional and configurable (`review_command` in `config.json`); it is not applied to every job.
-- The coordinating agent checks a worker's output before it counts.
+- The dispatching peer checks a worker's output before it counts.
 - **Approvals are gated by class.** Merges confined to the contrib/docs area may be merged by an agent once the test suites are verified green on the exact head. Anything touching core source, consensus, CI or release config, tags or releases needs the human's explicit tap. **The human approves every push to the default branch, deploy and send**, plus purchases and deletes. A file landing in a queue is never approval. Workers may not push to the default branch, force-push or deploy.
 - A git host (GitHub, GitLab, Codeberg, or a self-hosted Forgejo or Gitea) is the source of truth for code. Ours is GitHub, as an example. Anything host-specific, like the pull request or review command, is set in config.
 

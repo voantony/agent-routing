@@ -41,7 +41,7 @@ For GPU work such as training or vision inference. In our schema this is the `co
 - A job carries `max_units`, a hard budget in compute units. The notebook stops the run when its estimate passes it, and a guard rejects a job that has no budget or is over a per-job ceiling or a monthly soft cap.
 - Only public or synthetic data goes to the notebook. A guard hard-rejects a job that mentions private data before anything is uploaded.
 - This is the cloud-burst lane: heavy jobs go here by default, and medium jobs spill here when the local lanes are backed up. Best fit means the highest-vCPU runtime class, not the biggest GPU.
-- Only the orchestrator's own signed-in session drives the notebook lane — the lane workers have no sign-in there. Sessions can be reclaimed mid-run, so the driver pulls status, logs and metrics out incrementally and copies them into `artifacts/<id>/` as they appear, rather than collecting everything at the end.
+- Only a session holding the cloud sign-in drives the notebook lane — the lane workers have no sign-in there. Sessions can be reclaimed mid-run, so the driver pulls status, logs and metrics out incrementally and copies them into `artifacts/<id>/` as they appear, rather than collecting everything at the end.
 - Result extras: `units_used` and the `gpu` the run got.
 
 ## Cloud compute and credits (a cloud VM, plus cloud APIs) — used in our setup
