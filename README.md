@@ -2,7 +2,7 @@
 
 How one person routes work between several AI agents and several computers, with sanitized, working scripts.
 
-A fleet of Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others) on Grok Bot's cloud box hands heavy coding work to two peer agents, **Muse** (on a Mac) and **Gemini** (through the Antigravity CLI, `agy`, on a Windows laptop). Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, merge, deploy and send.
+A fleet of Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others) on Grok Bot's cloud box hands heavy coding work to two peer agents, **Muse** (on a Mac) and **Gemini** (through the Antigravity CLI, `agy`, on a Windows laptop). Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, deploy and send, and gates merges by class (see "Verification and approvals").
 
 This repo is the documentation and the reference scripts. You can read it, or point your own coding agent at [`AGENTS.md`](AGENTS.md) and have it set up the same system.
 
@@ -18,7 +18,7 @@ This repo is the documentation and the reference scripts. You can read it, or po
 
 ```mermaid
 flowchart TB
-  human([Human: approves pushes, merges, deploys, sends, spend])
+  human([Human: approves pushes, deploys, sends, spend; gates merges by class])
 
   subgraph coord["Coordinators: Grok Bot role bots (Grok Bot's cloud box)"]
     bots["Grok Bot role bots<br/>(Software Engineer, OCV Engineer,<br/>Chief of Staff, ...)"]
@@ -88,8 +88,16 @@ inbox/<id>.json.tmp --> inbox/<id>.json --> claimed/<id>.json --> work/<id>/ -->
 ```
 
 1. The submitter writes `<id>.json.tmp`, then renames it to `<id>.json`. Readers ignore `*.tmp`, so nobody sees half a job.
-2. A worker claims the **oldest** job by renaming it from `inbox/` to `claimed/`.
+2. A worker claims a job by renaming it from `inbox/` to `claimed/`. Claiming follows priority: the priority project's jobs first, oldest first within each tier, then everything else oldest first.
 3. The worker runs it at low priority with a hard timeout, writes `<id>.result.json` (again `.tmp`, then rename), and moves the job next to it in `done/` or `failed/`.
+
+### Claim policy
+
+- **There is no dedicated claim drain.** No worker parks a job for a runner that does not exist: a job is claimed in the run that sees it, when the lane has capacity.
+- **Long jobs run in slices.** A long job works in slices of about 25 minutes, then writes a progress checkpoint and a heartbeat log line. The claim stays in `claimed/` between pickups; a checkpoint or heartbeat less than an hour old means the claim is live, not stale.
+- **Detached launches.** Long runs are launched detached (a detached launcher on the Windows workstation, a background session on the cloud VM, `nohup` on the Mac) so they survive the launching session going away.
+- **Defaults and guards.** A job with no `max_runtime_min` gets 120 minutes. A lane holds at most 8 live claims at once.
+- **Stale claims are reconciled first.** Every sweep starts by reconciling `claimed/`: if the work actually finished, file the real result; otherwise return the job to `inbox/` with a log line. Only claims with a live worker count as running.
 
 ### Claim by rename
 
@@ -103,7 +111,7 @@ A rename within one volume is atomic: if two workers (say the laptop poller and 
 
 - **Consult jobs** (`"kind": "consult"`, read-only, no `commands`) run in parallel, each in its own worker process. The first always starts. Each further one starts only if CPU is under 75% and at least 4 GB of RAM is free. `max_parallel_consult` (20) is only a runaway ceiling. A job that does not start stays in `inbox/` and is retried on the next event or sweep.
 - After a rate-limit or quota error from the agent, the job goes back to `inbox/` and new consult claims pause for a backoff (10 minutes by default).
-- **Everything else** runs one at a time, inline, behind a CPU guard (default 85%) and a single-instance lock.
+- **Everything else** is claimed load-based: a lane claims while real CPU is at or under the cap (default 85%) at claim time. There are no per-type slot caps — the old one-at-a-time rule and any suite/non-suite slotting are gone. Priority is the priority project's jobs first, oldest first within each tier, then everything else oldest first. `run_on` is always binding: a job runs only on the lane it names, and if that lane is busy the job waits in `inbox/` rather than being claimed by the wrong lane.
 - All thresholds are in `config.json`.
 
 ### The session-0 gotcha (Windows)
@@ -119,7 +127,7 @@ The agents sit on top of resources: GPU notebooks, a cloud VM with a credit allo
 - Each agent tests its own work before it reports done.
 - Code going to outside projects gets a second agent's review. That review is optional and configurable (`review_command` in `config.json`); it is not applied to every job.
 - The coordinating agent checks a worker's output before it counts.
-- **The human approves every push, merge, deploy and send**, plus purchases and deletes. A file landing in a queue is never approval. Workers may not push to the default branch, merge, force-push or deploy.
+- **Approvals are gated by class.** Merges confined to the contrib/docs area may be merged by an agent once the test suites are verified green on the exact head. Anything touching core source, consensus, CI or release config, tags or releases needs the human's explicit tap. **The human approves every push to the default branch, deploy and send**, plus purchases and deletes. A file landing in a queue is never approval. Workers may not push to the default branch, force-push or deploy.
 - A git host (GitHub, GitLab, Codeberg, or a self-hosted Forgejo or Gitea) is the source of truth for code. Ours is GitHub, as an example. Anything host-specific, like the pull request or review command, is set in config.
 
 ## Secrets
