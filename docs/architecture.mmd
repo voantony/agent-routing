@@ -1,0 +1,50 @@
+flowchart TB
+  human([Human operator: approves pushes, deploys, sends, spend; gates merges by class])
+
+  subgraph peers["A daily mesh of peer agents"]
+    bots["Grok Bot role bots<br/>(Software Engineer, OCV Engineer,<br/>Chief of Staff, ...)"]
+    muse["Muse<br/>(Mac)"]
+    gemini["Gemini via agent CLI<br/>(Windows laptop, signed-in session)"]
+  end
+
+  git[("Git host: the source of truth for code,<br/>in the center — GitHub, GitLab,<br/>Codeberg, Forgejo or Gitea")]
+
+  subgraph hub["Task queues (queue host: Windows laptop)"]
+    direction TB
+    gj["agent-jobs/<br/>inbox, claimed, done, failed"]
+    watcher["watcher.ps1<br/>file events, claims in about 1 s"]
+    poller["poller.ps1<br/>backup sweep every 15 min"]
+    gj --- watcher --> poller
+    poller --> gj
+  end
+
+  subgraph res["Compute and storage"]
+    gpu["GPU notebooks<br/>(used)"]
+    cloud["Cloud VM and credits<br/>(used)"]
+    ci["Self-hosted CI runners<br/>(used)"]
+    drive["Shared storage<br/>(used, not for routing)"]
+    cf["Cloud job inbox<br/>(Cloudflare Worker + Durable Object)<br/>plus static hosting and email routing"]
+  end
+
+  bots <-->|"job handoffs"| muse
+  bots <-->|"job handoffs"| gemini
+  muse <-->|"job handoffs"| gemini
+
+  bots --> git
+  muse --> git
+  gemini --> git
+
+  bots --> gj
+  muse --> gj
+  gemini --> gj
+
+  human -. "approval cards" .-> bots
+  human -. "approval cards" .-> muse
+  human -. "approval cards" .-> gemini
+
+  gj -. "GPU jobs" .-> gpu
+  gj -. "compute jobs" .-> cloud
+  cloud <-->|"CI overflow"| ci
+  git -->|"CI jobs"| ci
+  cf -->|"jobs for peers that cannot<br/>reach the queue host"| gj
+  gpu <--> drive
