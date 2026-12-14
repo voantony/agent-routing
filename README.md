@@ -2,7 +2,7 @@
 
 How one person routes work between several AI agents and several computers, with sanitized, working scripts.
 
-A daily mesh of peer agents: Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others) on Grok Bot's cloud box, **Muse** (on a Mac) and **Gemini** (through the Antigravity CLI, `agy`, on a Windows laptop). The three are equals — the lines between them are job handoffs, and a handoff can run in any direction: any peer can task any other, including asking one peer to task a third. Routing is a per-task role, not a rank; whichever peer is dispatching at the moment routes the work. Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, deploy and send, and gates merges by class (see "Verification and approvals").
+A daily mesh of peer agents: Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others), **Muse** and **Gemini** (through the Antigravity CLI, `agy`). No agent is tied to a machine: the operator runs all of them locally and in the cloud, across all of his computers and his phone — a job runs wherever that agent happens to be running when it picks the job up. The three are equals — the lines between them are job handoffs, and a handoff can run in any direction: any peer can task any other, including asking one peer to task a third. Routing is a per-task role, not a rank; whichever peer is dispatching at the moment routes the work. Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, deploy and send, and gates merges by class (see "Verification and approvals").
 
 This repo is the documentation and the reference scripts. You can read it, or point your own coding agent at [`AGENTS.md`](AGENTS.md) and have it set up the same system.
 
@@ -27,8 +27,8 @@ flowchart TB
 
   subgraph peers["A daily mesh of peer agents"]
     bots["Grok Bot role bots<br/>(Software Engineer, OCV Engineer,<br/>Chief of Staff, ...)"]
-    muse["Muse<br/>(Mac)"]
-    gemini["Gemini via agent CLI<br/>(Windows laptop, signed-in session)"]
+    muse["Muse"]
+    gemini["Gemini via agent CLI<br/>(agy)"]
   end
 
   git[("Git host: the source of truth for code,<br/>in the center — GitHub, GitLab,<br/>Codeberg, Forgejo or Gitea")]
@@ -77,15 +77,15 @@ flowchart TB
 
 The peers are drawn as equals because they are. The lines between them are job handoffs, and handoffs run in any direction — the human can ask one peer to task another, and peers task each other the same way. The git host sits in the center, the source of truth for code — a shared center, not a boss. Below the peers, the task queues and the compute lanes are shared resources every peer uses alike.
 
-Machines are joined by a private network (Tailscale) and SSH. Machine names are generic on purpose: the Mac, the Windows laptop and Grok Bot's cloud box can be any machines, and any peer agent can stand in for another.
+Machines are joined by a private network (Tailscale) and SSH. Machine names are generic on purpose: no agent belongs to any one machine. The operator runs every agent both locally and in the cloud, on whichever of his computers — or his phone — is at hand, and any peer agent can stand in for another.
 
 ## Who does what
 
 | | Role | Where it runs | How work reaches it |
 |---|---|---|---|
-| Grok Bot role bots | Peer agents (Software Engineer, OCV Engineer, Chief of Staff and others). Split work, write jobs, check results — as can any peer; dispatching is a per-task role, not a rank | Grok Bot's cloud box | They write job files and read results. Bots that cannot reach the queue host submit through the cloud job inbox |
-| **Muse** | Code, test and QA jobs | The Mac | The Muse app takes jobs from a `muse-jobs` folder. Non-code jobs go through a `task-exchange` folder |
-| **Gemini** | Build and consult jobs, read-only reviews | The Windows laptop, headless `agy` | `watcher.ps1` and `poller.ps1` pick jobs out of a `gemini-jobs` inbox |
+| Grok Bot role bots | Peer agents (Software Engineer, OCV Engineer, Chief of Staff and others). Split work, write jobs, check results — as can any peer; dispatching is a per-task role, not a rank | Any of the operator's computers or phone, locally or in the cloud | They write job files and read results. Bots that cannot reach the queue host submit through the cloud job inbox |
+| **Muse** | Code, test and QA jobs | Any of the operator's computers or phone, locally or in the cloud | The Muse app takes jobs from a `muse-jobs` folder. Non-code jobs go through a `task-exchange` folder |
+| **Gemini** | Build and consult jobs, read-only reviews | Any of the operator's computers or phone, locally or in the cloud (headless `agy`) | `watcher.ps1` and `poller.ps1` pick jobs out of a `gemini-jobs` inbox |
 | Human | Approves anything irreversible | Anywhere | Approval cards |
 
 A spreadsheet "Task Bridge" was an earlier route to Muse. It is retired and read-only history; routing now uses only the folders above.
@@ -163,7 +163,7 @@ formulas/              repeatable workflows (QA, build, eval, decision pile, han
 
 ## What is specific to our setup
 
-The queue layout, the claim-by-rename rule, the watcher and poller, the load gate and the secrets format are general and work with any agent CLI. Specific to us: the **`agy`** CLI for Gemini, the **Muse** desktop app on the Mac, and the choice of Windows laptop as the queue host. `AGENTS.md` shows how to swap in a different agent CLI through `config.json`.
+The queue layout, the claim-by-rename rule, the watcher and poller, the load gate and the secrets format are general and work with any agent CLI. Specific to us: the **`agy`** CLI for Gemini, the **Muse** app, and the choice of Windows laptop as the queue host. The agents themselves are not specific to any machine: all of them run locally and in the cloud, across the operator's computers and phone. `AGENTS.md` shows how to swap in a different agent CLI through `config.json`.
 
 ## License and security
 
