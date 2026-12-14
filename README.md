@@ -18,63 +18,6 @@ This repo is the documentation and the reference scripts. You can read it, or po
 
 ![Diagram: lines between the three peers are job handoffs, and GitHub sits in the center as the source of truth for code. All three peers connect to the Task queues box, which sends GPU jobs to Google Colab and compute jobs to the cloud VM. Colab and Drive are linked by handoff files; Drive is not used for routing. The cloud VM links to the self-hosted CI runners for CI overflow, and GitHub links to them for CI jobs. The Cloudflare job inbox links to the Task queues.](docs/images/desk-mesh.svg)
 
-<!--
-Text version of the diagram above (Mermaid source), kept for future editors:
-
-```mermaid
-flowchart TB
-  human([Human operator: approves pushes, deploys, sends, spend; gates merges by class])
-
-  subgraph peers["A daily mesh of peer agents"]
-    bots["Grok Bot role bots<br/>(Software Engineer, OCV Engineer,<br/>Chief of Staff, ...)"]
-    muse["Muse"]
-    gemini["Gemini via agent CLI<br/>(agy)"]
-  end
-
-  git[("Git host: the source of truth for code,<br/>in the center — GitHub, GitLab,<br/>Codeberg, Forgejo or Gitea")]
-
-  subgraph hub["Task queues (queue host: Windows laptop)"]
-    direction TB
-    gj["agent-jobs/<br/>inbox, claimed, done, failed"]
-    watcher["watcher.ps1<br/>file events, claims in about 1 s"]
-    poller["poller.ps1<br/>backup sweep every 15 min"]
-    gj --- watcher --> poller
-    poller --> gj
-  end
-
-  subgraph res["Compute and storage"]
-    gpu["GPU notebooks<br/>(used)"]
-    cloud["Cloud VM and credits<br/>(used)"]
-    ci["Self-hosted CI runners<br/>(used)"]
-    drive["Shared storage<br/>(used, not for routing)"]
-    cf["Cloud job inbox<br/>(Cloudflare Worker + Durable Object)<br/>plus static hosting and email routing"]
-  end
-
-  bots <-->|"job handoffs"| muse
-  bots <-->|"job handoffs"| gemini
-  muse <-->|"job handoffs"| gemini
-
-  bots --> git
-  muse --> git
-  gemini --> git
-
-  bots --> gj
-  muse --> gj
-  gemini --> gj
-
-  human -. "approval cards" .-> bots
-  human -. "approval cards" .-> muse
-  human -. "approval cards" .-> gemini
-
-  gj -. "GPU jobs" .-> gpu
-  gj -. "compute jobs" .-> cloud
-  cloud <-->|"CI overflow"| ci
-  git -->|"CI jobs"| ci
-  cf -->|"jobs for peers that cannot<br/>reach the queue host"| gj
-  gpu <--> drive
-```
--->
-
 The peers are drawn as equals because they are. The lines between them are job handoffs, and handoffs run in any direction — the human can ask one peer to task another, and peers task each other the same way. The git host sits in the center, the source of truth for code — a shared center, not a boss. Below the peers, the task queues and the compute lanes are shared resources every peer uses alike.
 
 Machines are joined by a private network (Tailscale) and SSH. Machine names are generic on purpose: no agent belongs to any one machine. The operator runs every agent both locally and in the cloud, on whichever of his computers — or his phone — is at hand, and any peer agent can stand in for another.
@@ -109,6 +52,10 @@ inbox/<id>.json.tmp --> inbox/<id>.json --> claimed/<id>.json --> work/<id>/ -->
 - **Detached launches.** Long runs are launched detached (a detached launcher on the Windows workstation, a background session on the cloud VM, `nohup` on the Mac) so they survive the launching session going away.
 - **Defaults and guards.** A job with no `max_runtime_min` gets 120 minutes. A lane holds at most 8 live claims at once.
 - **Stale claims are reconciled first.** Every sweep starts by reconciling `claimed/`: if the work actually finished, file the real result; otherwise return the job to `inbox/` with a log line. Only claims with a live worker count as running.
+
+### Bridge watcher routing (v12.2)
+
+The drop folders in front of the queues are routed by a watcher. Code, test, QA, build, debug and eval jobs, and any Job Schema v1 JSON, dropped in `to-muse` go straight to the Muse Fast Lane inbox; everything else goes to `task-exchange`. A Fast Lane job the worker holds on purpose carries a `HOLD` line in its log. A job the watcher copied that nobody has claimed after 5 minutes (and is not on HOLD) produces one `to-grok/<id>.unclaimed.md` notice. Details: [`docs/DESK-BRIDGE-ROUTING.md`](docs/DESK-BRIDGE-ROUTING.md).
 
 ### Claim by rename
 
@@ -150,7 +97,7 @@ Secrets never ride in a job as plaintext. They travel as `ENC:age:v1:` values en
 ```
 AGENTS.md              step-by-step install guide for a coding agent
 config.example.json    every machine-specific value (copy to config.json)
-docs/                  JOB-SCHEMA, ENCRYPTION, RESOURCES
+docs/                  JOB-SCHEMA, ENCRYPTION, RESOURCES, DESK-BRIDGE-ROUTING
 examples/              example job files
 scripts/               poller, watcher, task registration, stub agent, selftest
 
