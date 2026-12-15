@@ -31,6 +31,17 @@ Machines are joined by a private network (Tailscale) and SSH. Machine names are 
 | **Gemini** | Build and consult jobs, read-only reviews | Any of the operator's computers or phone, locally or in the cloud (headless `agy`) | `watcher.ps1` and `poller.ps1` pick jobs out of a `gemini-jobs` inbox |
 | Human | Approves anything irreversible | Anywhere | Approval cards |
 
+### Role strengths
+
+The peers are equals, but they are not interchangeable, and routing works better when it uses what each is actually best at:
+
+- **Grok Bot role bots** — orchestration and routing, continuity work (the mailbox, the task exchange), systems and process design (the Muse improver was designed this way), first-pass triage and synthesis, and plan-level red-teaming. This usage is the scarcest of the three — it hit 96–97% consumed in mid-December 2026 — so it is spent at the design and routing layer, not on duplicating another peer's execution.
+- **Muse** — QA of record: verdicts on the exact head, posted test counts, adversarial audits. And execution and verification inside the structures the other peers design.
+- **Gemini** — wide research and literature work, first drafts, and bulk design documents.
+- **Human** — every irreversible decision: merges, sends, spends.
+
+The working pattern that falls out of this: one peer designs the system, another runs and checks the work inside it, a third drafts wide, and the human decides. A second agent's pass is reserved for verifying findings — a deliberate second audit of crypto code is the standing example — not for duplicating first passes.
+
 A spreadsheet "Task Bridge" was an earlier route to Muse. It is retired and read-only history; routing now uses only the folders above.
 
 ## Job lifecycle
