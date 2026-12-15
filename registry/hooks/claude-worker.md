@@ -2,7 +2,7 @@
 
 _If there is work on this hook, run it — inside the human approvals
 (push, deploy, send, purchase and delete always need the human;
-merges are gated by class)._
+merges are always a manual human click)._
 
 ## Standing rules
 - Claims are informational: post your claim before starting, but

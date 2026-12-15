@@ -2,7 +2,7 @@
 
 How one person routes work between several AI agents and several computers, with sanitized, working scripts.
 
-A daily mesh of peer agents: Grok Bot role bots (Software Engineer, OCV Engineer, Chief of Staff and others), **Muse** and **Gemini** (through the Antigravity CLI, `agy`). No agent is tied to a machine: the operator runs all of them locally and in the cloud, across all of his computers and his phone — a job runs wherever that agent happens to be running when it picks the job up. The three are equals — the lines between them are job handoffs, and a handoff can run in any direction: any peer can task any other, including asking one peer to task a third. Routing is a per-task role, not a rank; whichever peer is dispatching at the moment routes the work. Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, deploy and send, and gates merges by class (see "Verification and approvals").
+A daily mesh of peer agents: Grok Bot, the lead coordinator, and its role bots (Software Engineer, OCV Engineer, Chief of Staff and others); **Muse** and **Muse Code**; and Antigravity, whose Claude models handle reviews and docs while **Gemini** (through the Antigravity CLI, `agy`) is paused for quota. No agent is tied to a machine: the operator runs all of them locally and in the cloud, across all of his computers and his phone — a job runs wherever that agent happens to be running when it picks the job up. The three are equals — the lines between them are job handoffs, and a handoff can run in any direction: any peer can task any other, including asking one peer to task a third. Routing is a per-task role, not a rank; whichever peer is dispatching at the moment routes the work. Work moves as small JSON job files in shared folders. Pickup is event-driven, with a slow timer as a backup sweep. Secrets only travel as age-encrypted values. A human approves every push, deploy and send, and every merge is a manual human click (see "Verification and approvals"). All agents follow one shared playbook and one strengths map.
 
 This repo is the documentation and the reference scripts. You can read it, or point your own coding agent at [`AGENTS.md`](AGENTS.md) and have it set up the same system.
 
@@ -26,21 +26,36 @@ Machines are joined by a private network (Tailscale) and SSH. Machine names are 
 
 | | Role | Where it runs | How work reaches it |
 |---|---|---|---|
-| Grok Bot role bots | Peer agents (Software Engineer, OCV Engineer, Chief of Staff and others). Split work, write jobs, check results — as can any peer; dispatching is a per-task role, not a rank | Any of the operator's computers or phone, locally or in the cloud | They write job files and read results. Bots that cannot reach the queue host submit through the cloud job inbox |
-| **Muse** | Code, test and QA jobs | Any of the operator's computers or phone, locally or in the cloud | The Muse app takes jobs from a `muse-jobs` folder. Non-code jobs go through a `task-exchange` folder |
-| **Gemini** | Build and consult jobs, read-only reviews | Any of the operator's computers or phone, locally or in the cloud (headless `agy`) | `watcher.ps1` and `poller.ps1` pick jobs out of a `gemini-jobs` inbox |
-| Human | Approves anything irreversible | Anywhere | Approval cards |
+| **Grok Bot** | Lead coordinator. Reachable from any peer agent (Muse, Muse Code, Antigravity and the other bots). Routes work across agents and machines through the job router, owns the shared playbook and the router, and escalates only what needs a human. Sends, spending, deletes, merges and credentials need the human's direct yes; a peer agent cannot approve them on the human's behalf | Any of the operator's computers or phone, locally or in the cloud | Peers hand it jobs and requests through the shared folders or by messaging it directly |
+| Grok Bot role bots | Peer agents (Software Engineer, OCV Engineer, Chief of Staff and others) that steer and review work in their own areas. Any peer can dispatch; dispatching is a per-task role, not a rank | Any of the operator's computers or phone, locally or in the cloud | They write job files and read results. Bots that cannot reach the queue host submit through the cloud job inbox |
+| **Muse** (main session) | Gives the QA verdict of record, runs Colab and heavy builds, and does image and video work | Any of the operator's computers or phone, locally or in the cloud | The Muse app takes jobs from a `muse-jobs` folder. Non-code jobs go through a `task-exchange` folder |
+| **Muse Code** | The build and fix lane: implementation, bug fixes and test runs on local repo code. Its QA counts as Muse QA only when it is a separate run from the one that built or fixed that head; Muse's main session can overrule any verdict | A Windows box | Jobs the router sends to its lane |
+| **Antigravity Claude** | Reviews, audits and docs | Any of the operator's computers or phone, locally or in the cloud (headless `agy`) | Jobs the router sends to the Antigravity lane |
+| **Gemini** | Paused for quota. When it is back: reviews and consults | Any of the operator's computers or phone, locally or in the cloud (headless `agy`) | `watcher.ps1` and `poller.ps1` pick jobs out of a `gemini-jobs` inbox |
+| **Loci** | A local model on a Mac for bulk and private chores | A Mac | Not wired into the router yet |
+| Human | Approves anything irreversible, and clicks every merge | Anywhere | Approval cards |
 
 ### Role strengths
 
 The peers are equals, but they are not interchangeable, and routing works better when it uses what each is actually best at:
 
-- **Grok Bot role bots** — orchestration and routing, continuity work (the mailbox, the task exchange), systems and process design (the Muse improver was designed this way), first-pass triage and synthesis, and plan-level red-teaming. This usage is the scarcest of the three — it hit 96–97% consumed in mid-December 2026 — so it is spent at the design and routing layer, not on duplicating another peer's execution.
-- **Muse** — QA of record: verdicts on the exact head, posted test counts, adversarial audits. Its lanes build too, but skew to QA of record, audits and fixes, plus execution and verification inside the structures the other peers design.
-- **Gemini** — the primary builder: bulk implementation and first-pass construction across code and docs. Most of the new-code PRs in the Mastercoin revival were built this way — the #271 hash-only stack (WOTS+/HashMerkle, MCQR, the shielded v3 primitives), the BTC↔Monero swap proof, the v2 spec kit — plus wide research and literature work.
+- **Grok Bot** — lead coordinator: routing across agents and machines, the shared playbook and the router, and settling lane conflicts. It is spent on coordination and routing, not on duplicating another peer's execution.
+- **Muse** — QA of record: verdicts on the exact head, with posted test counts and adversarial audits. Its main session also runs Colab and heavy builds, and does image and video work.
+- **Muse Code** — the build and fix lane: implementation, bug fixes and repo checks with tests. Its QA counts only when it comes from a separate run, never from the run that built or fixed the code.
+- **Antigravity Claude** — reviews, audits and docs.
+- **Gemini** — paused for quota; afterwards, reviews and consults.
+- **Loci** — a local model on a Mac for bulk and private chores.
 - **Human** — every irreversible decision: merges, sends, spends.
 
-The working pattern that falls out of this: one peer designs the system, another builds most of the code, a third checks it and fixes what the checks find, and the human decides. A second agent's pass is reserved for verifying findings — a deliberate second audit of crypto code is the standing example — not for duplicating first passes.
+The working pattern that falls out of this: Grok Bot routes the work, Muse Code and Muse build and fix it, Muse gives the QA verdict of record, Antigravity Claude reviews and writes docs, and the human decides. A job counts as done only when the repo or CI confirms it, not because an agent reports it done.
+
+### Shared rules
+
+- **Shared playbook and strengths map.** Every agent follows one playbook (lanes, handoffs, guardrails) and one strengths map (who owns what). Grok Bot maintains both.
+- **Quota-aware routing.** The router prefers a lane with spare quota, makes models that are near their limit back off, and moves work to another lane when a model's quota is used up.
+- **Stalled jobs.** A job with no progress for 2 hours gets one automatic re-route to another lane; if it stalls again, the router sends one blocker note. One project lane uses 30 minutes instead of 2 hours. On some project lanes, before re-routing, the router checks GitHub for a newer claim or a linked open pull request that has moved, and leaves the job alone if it finds one.
+- **Daily digest.** Routine updates go into one daily digest. Blockers, approvals and results another agent is waiting on go out right away.
+- **Merges are always a manual human click.** A merge-ready list only recommends.
 
 A spreadsheet "Task Bridge" was an earlier route to Muse. It is retired and read-only history; routing now uses only the folders above.
 
@@ -95,8 +110,8 @@ The agents sit on top of resources: GPU notebooks, a cloud VM with a credit allo
 
 - Each agent tests its own work before it reports done.
 - Code going to outside projects gets a second agent's review. That review is optional and configurable (`review_command` in `config.json`); it is not applied to every job.
-- The dispatching peer checks a worker's output before it counts.
-- **Approvals are gated by class.** Merges confined to the contrib/docs area may be merged by an agent once the test suites are verified green on the exact head. Anything touching core source, consensus, CI or release config, tags or releases needs the human's explicit tap. **The human approves every push to the default branch, deploy and send**, plus purchases and deletes. A file landing in a queue is never approval. Workers may not push to the default branch, force-push or deploy.
+- The dispatching peer checks a worker's output before it counts, and a job counts as done only when the repo or CI confirms it, not from an agent's own report.
+- **Merges are always a manual human click.** No agent merges, whatever the change touches, docs included. A merge-ready list can recommend a pull request once Muse's QA verdict is a pass on its current head and CI is green there, but only the human merges it. **The human also approves every push to the default branch, deploy and send**, plus purchases, deletes and credentials. A peer agent cannot approve these on the human's behalf. A file landing in a queue is never approval. Workers may not push to the default branch, force-push or deploy.
 - A git host (GitHub, GitLab, Codeberg, or a self-hosted Forgejo or Gitea) is the source of truth for code. Ours is GitHub, as an example. Anything host-specific, like the pull request or review command, is set in config.
 
 ## Secrets
