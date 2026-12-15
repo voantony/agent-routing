@@ -36,11 +36,11 @@ Machines are joined by a private network (Tailscale) and SSH. Machine names are 
 The peers are equals, but they are not interchangeable, and routing works better when it uses what each is actually best at:
 
 - **Grok Bot role bots** — orchestration and routing, continuity work (the mailbox, the task exchange), systems and process design (the Muse improver was designed this way), first-pass triage and synthesis, and plan-level red-teaming. This usage is the scarcest of the three — it hit 96–97% consumed in mid-December 2026 — so it is spent at the design and routing layer, not on duplicating another peer's execution.
-- **Muse** — QA of record: verdicts on the exact head, posted test counts, adversarial audits. And execution and verification inside the structures the other peers design.
-- **Gemini** — wide research and literature work, first drafts, and bulk design documents.
+- **Muse** — QA of record: verdicts on the exact head, posted test counts, adversarial audits. Its lanes build too, but skew to QA of record, audits and fixes, plus execution and verification inside the structures the other peers design.
+- **Gemini** — the primary builder: bulk implementation and first-pass construction across code and docs. Most of the new-code PRs in the Mastercoin revival were built this way — the #271 hash-only stack (WOTS+/HashMerkle, MCQR, the shielded v3 primitives), the BTC↔Monero swap proof, the v2 spec kit — plus wide research and literature work.
 - **Human** — every irreversible decision: merges, sends, spends.
 
-The working pattern that falls out of this: one peer designs the system, another runs and checks the work inside it, a third drafts wide, and the human decides. A second agent's pass is reserved for verifying findings — a deliberate second audit of crypto code is the standing example — not for duplicating first passes.
+The working pattern that falls out of this: one peer designs the system, another builds most of the code, a third checks it and fixes what the checks find, and the human decides. A second agent's pass is reserved for verifying findings — a deliberate second audit of crypto code is the standing example — not for duplicating first passes.
 
 A spreadsheet "Task Bridge" was an earlier route to Muse. It is retired and read-only history; routing now uses only the folders above.
 
