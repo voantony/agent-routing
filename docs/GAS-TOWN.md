@@ -103,7 +103,6 @@ because they changed how the planes fit together:
   batched daily pile per project; only a blocker on a running job
   or a security alert interrupts. And the safeguard Gas Town calls
   out stays: the human approves every push, deploy, send and
-  delete, and gates merges by class — contrib/docs-class merges may
-  land on verified-green suites, core source and consensus changes
-  wait for the human's tap. Work hanging on a hook gets run —
+  delete, and clicks every merge
+  himself — no agent merges, whatever the change touches. Work hanging on a hook gets run —
   inside those approvals, not around them.
