@@ -40,8 +40,8 @@ Machines are joined by a private network (Tailscale) and SSH. Machine names are 
 The peers are equals, but they are not interchangeable, and routing works better when it uses what each is actually best at:
 
 - **Grok Bot** — lead coordinator: routing across agents and machines, the shared playbook and the router, and settling lane conflicts. It is spent on coordination and routing, not on duplicating another peer's execution.
-- **Muse** — QA of record: verdicts on the exact head, with posted test counts and adversarial audits. Its main session also runs Colab and heavy builds, and does image and video work.
-- **Muse Code** — the build and fix lane: implementation, bug fixes and repo checks with tests. Its QA counts only when it comes from a separate run, never from the run that built or fixed the code.
+- **Muse** (normal Muse, the personal agent) — QA of record: verdicts on the exact head, with posted test counts and adversarial audits, plus fixes, verification, and the day-to-day orchestration with the human. Its main session also runs Colab and heavy builds, and does image and video work.
+- **Muse Code** — a builder, in use since 15 December 2026: the CLI coding agent takes scoped coding jobs — implementation, bug fixes and repo checks with tests — working claim-first on its own branches. Nothing it builds merges without the human's tap, and its output goes through the same QA of record as any other builder's; its own QA counts only from a separate run, never from the run that built or fixed the code.
 - **Antigravity Claude** — reviews, audits and docs.
 - **Gemini** — paused for quota; afterwards, reviews and consults.
 - **Loci** — a local model on a Mac for bulk and private chores.
