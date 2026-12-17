@@ -18,11 +18,19 @@ How deep QA goes depends on what the diff touches:
 | (b) Standard | Ordinary code | Targeted tests plus the affected suites, compared against a cached baseline at the merge-base, so only new failures count |
 | (c) Full | Consensus or crypto | Two independent verdicts from different lineages (per mastercoin-core PR #380), the full suite, and adversarial / mutation checks where applicable |
 
+For tier (c), the two verdicts run **in parallel**: both lineages pin the same head and start at the same time. Sequential doubling — the second verdict waiting for the first to pass — is where the two-verdict rule gets expensive, and it buys nothing. Either verdict can block.
+
 ## Run QA in parallel with CI
 
 Claim the PR at open, pin the exact head, and run while GitHub's suites run — not after them. The verdict and CI should land at roughly the same time, leaving the merge tap as the only remaining step.
 
-Claiming happens at open. A PR sitting unclaimed until someone notices it is a process failure, not a queue state.
+Claiming happens at open for tiers (a) and (b). A PR sitting unclaimed until someone notices it is a process failure, not a queue state.
+
+**Tier (c) is the exception: it claims when the author declares the head ready**, not at open. A full-bar pass is the most expensive verdict in the system; spending one on a head the author is about to redraft is waste. Cheap tiers claim early, the expensive tier claims on a declared-final head.
+
+## Spend QA where CI does not go
+
+CI's green runs are evidence — trust them for the identical run on the identical environment. Re-running a suite byte-identically buys nothing. QA's own cycles go where CI does not: a different environment or exact-head check when that adds information, adversarial diff review, checking the PR's claims against its code, and mutation spot-checks that prove the tests test something.
 
 ## Re-QA the delta
 
@@ -37,3 +45,5 @@ Full suites and long test runs go where the capacity is — the Lenovo linux-ci 
 - Duplicate QA: two runners independently QAing the same PR.
 - Full-suite reruns on trivial head moves.
 - PRs sitting unclaimed until noticed.
+- Identical suite reruns of runs CI already covers.
+- Sequential tier-(c) verdicts, and full-bar passes spent on heads the author is about to redraft.
