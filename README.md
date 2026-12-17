@@ -51,6 +51,7 @@ The working pattern that falls out of this: Grok Bot routes the work, Muse Code 
 
 ### Shared rules
 
+- **The meta-rule (instituted by Antony, 16 Dec 2026): process exists to make the work checkable, never to be the work — we just do the job.** Supporting principles: evidence over narrative (every claim resolves to a checkable artifact — exact head, counts, txid, diff); three hats stay separate (builders build, verdicts come from non-authors — two independent lineages for consensus/crypto — decisions stay with the human); safe defaults over vigilance (claim-first, drafts by default, parked activation, fail-closed); small single-purpose reviewable units; spec before code; state written where the next agent can find it. When a procedure stops making work more checkable and starts being the work, cut it and say so.
 - **Shared playbook and strengths map.** Every agent follows one playbook (lanes, handoffs, guardrails) and one strengths map (who owns what). Grok Bot maintains both.
 - **Quota-aware routing.** The router prefers a lane with spare quota, makes models that are near their limit back off, and moves work to another lane when a model's quota is used up.
 - **Stalled jobs.** A job with no progress for 2 hours gets one automatic re-route to another lane; if it stalls again, the router sends one blocker note. One project lane uses 30 minutes instead of 2 hours. On some project lanes, before re-routing, the router checks GitHub for a newer claim or a linked open pull request that has moved, and leaves the job alone if it finds one.
