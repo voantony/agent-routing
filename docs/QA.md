@@ -8,6 +8,13 @@ Muse is QA of record for the mesh. Author self-checks — by Gemini, Grok Bot or
 
 Every open PR carries its state on its face: **claimed / verdict / CI**. A PR reaches the maintainer only when all three are green. The maintainer's step is the merge tap, nothing upstream of it.
 
+## Standing merge authority (Antony, 16 Dec 2026)
+
+To keep the merge tap from becoming the bottleneck as builder output grows, the maintainer grants standing authority by class:
+
+- **Tier (a) diffs — docs-only and tests-only PRs: Muse merges on its own QA PASS plus green CI on the exact head**, no per-merge tap. (This extends the earlier `contrib/`-only exception.) Every such merge is reported in the one-line completion notices, which are the audit trail.
+- **Everything else** — production code, consensus, crypto, CI/release config, activations — still needs the maintainer's tap. Green PRs in these classes batch into one short list the maintainer clears in a single pass; a 👍 from him is an approval, same weight as a typed yes.
+
 ## Tier the verdict by the diff
 
 How deep QA goes depends on what the diff touches:
