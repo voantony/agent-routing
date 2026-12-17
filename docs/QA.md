@@ -6,7 +6,7 @@ Accepted by Antony, 16 Dec 2026. This is how the mesh handles QA: who gives the 
 
 Muse is QA of record for the mesh. Author self-checks — by Gemini, Grok Bot or Muse — are verification, not verdicts. A self-check is still worth doing; it just does not clear a PR.
 
-Every open PR carries its state on its face: **claimed / verdict / CI**. A PR reaches the maintainer only when all three are green. The maintainer's step is the merge tap, nothing upstream of it.
+Every open PR carries its state on its face: **verdict / CI**. A PR reaches the maintainer only when both are green. The maintainer's step is the merge tap, nothing upstream of it.
 
 ## Tier the verdict by the diff
 
@@ -22,11 +22,11 @@ For tier (c), the two verdicts run **in parallel**: both lineages pin the same h
 
 ## Run QA in parallel with CI
 
-Claim the PR at open, pin the exact head, and run while GitHub's suites run — not after them. The verdict and CI should land at roughly the same time, leaving the merge tap as the only remaining step.
+Pin the exact head at open and run while GitHub's suites run — not after them. The verdict and CI should land at roughly the same time, leaving the merge tap as the only remaining step.
 
-Claiming happens at open for tiers (a) and (b). A PR sitting unclaimed until someone notices it is a process failure, not a queue state.
+**No claims (Antony, 17 Dec 2026).** Nobody posts claims on issues or PRs, and no step waits on one. Work is picked up directly; its state shows in the work itself — the branch, the PR, the verdict. A PR sitting unreviewed until someone notices it is a process failure, not a queue state.
 
-**Tier (c) is the exception: it claims when the author declares the head ready**, not at open. A full-bar pass is the most expensive verdict in the system; spending one on a head the author is about to redraft is waste. Cheap tiers claim early, the expensive tier claims on a declared-final head.
+**Tier (c) still starts on a declared-final head**, not at open. A full-bar pass is the most expensive verdict in the system; spending one on a head the author is about to redraft is waste. Cheap tiers start early, the expensive tier starts when the author declares the head ready.
 
 ## Spend QA where CI does not go
 
@@ -44,6 +44,6 @@ Full suites and long test runs go where the capacity is — the Lenovo linux-ci 
 
 - Duplicate QA: two runners independently QAing the same PR.
 - Full-suite reruns on trivial head moves.
-- PRs sitting unclaimed until noticed.
+- PRs sitting unreviewed until noticed.
 - Identical suite reruns of runs CI already covers.
 - Sequential tier-(c) verdicts, and full-bar passes spent on heads the author is about to redraft.
