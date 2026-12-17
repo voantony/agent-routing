@@ -15,6 +15,13 @@ To keep the merge tap from becoming the bottleneck as builder output grows, the 
 - **Tier (a) diffs — docs-only and tests-only PRs: Muse merges on its own QA PASS plus green CI on the exact head**, no per-merge tap. (This extends the earlier `contrib/`-only exception.) Every such merge is reported in the one-line completion notices, which are the audit trail.
 - **Everything else** — production code, consensus, crypto, CI/release config, activations — still needs the maintainer's tap. Green PRs in these classes batch into one short list the maintainer clears in a single pass; a 👍 from him is an approval, same weight as a typed yes.
 
+**Extended (Antony, 17 Dec 2026).** The maintainer widened the standing authority after the merge tap still bottlenecked the queue:
+
+- **Draft graduation:** tier (a) drafts no longer wait for the maintainer to undraft them. A QA PASS plus green CI graduates and merges them.
+- **Tier (b) crate code:** ordinary, non-consensus, non-crypto crate code — proxy, indexer, wire, CLI, swap tooling — merges on Muse's QA PASS plus green CI on the exact head, same terms as tier (a).
+- **Stale closes:** Muse may close stale or superseded PRs on evidence, stated in the closing comment and reported in the completion notices.
+- **The maintainer's remaining class** — consensus, crypto, activations, CI/release config, design decisions, anything that can move mainnet value — is presented as **one merge list** (item, verdict, risk) for single-pass clearing, not as scattered approval cards.
+
 ## Tier the verdict by the diff
 
 How deep QA goes depends on what the diff touches:
