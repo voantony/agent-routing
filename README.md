@@ -115,6 +115,7 @@ The agents sit on top of resources: GPU notebooks, a cloud VM with a credit allo
 - The dispatching peer checks a worker's output before it counts, and a job counts as done only when the repo or CI confirms it, not from an agent's own report.
 - **Merges are always a manual human click.** No agent merges, whatever the change touches, docs included. A merge-ready list can recommend a pull request once Muse's QA verdict is a pass on its current head and CI is green there, but only the human merges it. **The human also approves every push to the default branch, deploy and send**, plus purchases, deletes and credentials. A peer agent cannot approve these on the human's behalf. A file landing in a queue is never approval. Workers may not push to the default branch, force-push or deploy.
 - A git host (GitHub, GitLab, Codeberg, or a self-hosted Forgejo or Gitea) is the source of truth for code. Ours is GitHub, as an example. Anything host-specific, like the pull request or review command, is set in config.
+- When collaborating with an external contributor's independent agent mesh, keep private control planes separate and federate over the git host (shared labels, contract-first API fixtures, 3-strike loop cap, and a machine-readable `mesh-verdict:v1` PR comment block). Design note: [`docs/CROSS-MESH.md`](docs/CROSS-MESH.md).
 
 ## Secrets
 
@@ -125,7 +126,7 @@ Secrets never ride in a job as plaintext. They travel as `ENC:age:v1:` values en
 ```
 AGENTS.md              step-by-step install guide for a coding agent
 config.example.json    every machine-specific value (copy to config.json)
-docs/                  JOB-SCHEMA, ENCRYPTION, RESOURCES, DESK-BRIDGE-ROUTING
+docs/                  JOB-SCHEMA, ENCRYPTION, RESOURCES, DESK-BRIDGE-ROUTING, QA, CROSS-MESH
 examples/              example job files
 scripts/               poller, watcher, task registration, stub agent, selftest
 
